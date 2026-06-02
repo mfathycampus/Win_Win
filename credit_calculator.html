@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حاسبة كريدت Win Win</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(255,255,255,0.15);
+    --text: #eef0f6;
+    --text2: #8a8fa8;
+    --text3: #555b72;
+    --accent: #6c63ff;
+    --accent2: #4ade80;
+    --warn: #fbbf24;
+    --danger: #f87171;
+    --info: #60a5fa;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'Cairo', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; }
+
+  header { text-align: center; margin-bottom: 3rem; }
+  header h1 { font-size: 2rem; font-weight: 700; letter-spacing: -0.5px; }
+  header h1 span { color: var(--accent); }
+  header p { font-size: 0.95rem; color: var(--text2); margin-top: 8px; }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 2rem; background: var(--surface); padding: 6px; border-radius: var(--radius); border: 0.5px solid var(--border); }
+  .tab { flex: 1; padding: 10px; font-family: 'Cairo', sans-serif; font-size: 14px; font-weight: 500; border: none; border-radius: var(--radius-sm); background: transparent; color: var(--text2); cursor: pointer; transition: all .2s; }
+  .tab.active { background: var(--accent); color: #fff; }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { background: var(--surface); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 1.25rem; }
+
+  .section-label { font-size: 12px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 1rem; }
+
+  .field { margin-bottom: 1.25rem; }
+  .field-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .field-label { font-size: 14px; color: var(--text2); }
+  .field-value { font-size: 14px; font-weight: 600; color: var(--text); }
+
+  input[type=range] {
+    -webkit-appearance: none; width: 100%; height: 4px;
+    background: var(--surface2); border-radius: 2px; outline: none;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 18px; height: 18px;
+    border-radius: 50%; background: var(--accent); cursor: pointer;
+    border: 2px solid var(--bg); transition: transform .15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .tick-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--text3); margin-top: 5px; }
+
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .btn-opt {
+    padding: 10px 8px; font-family: 'Cairo', sans-serif; font-size: 12px; font-weight: 500;
+    border: 0.5px solid var(--border2); border-radius: var(--radius-sm);
+    background: transparent; color: var(--text2); cursor: pointer; transition: all .15s;
+    line-height: 1.4;
+  }
+  .btn-opt:hover { border-color: var(--accent); color: var(--text); }
+  .btn-opt.active { background: rgba(108,99,255,0.15); border-color: var(--accent); color: var(--accent); }
+  .btn-opt.active-warn { background: rgba(251,191,36,0.12); border-color: var(--warn); color: var(--warn); }
+
+  select {
+    width: 100%; padding: 10px 12px; font-family: 'Cairo', sans-serif; font-size: 14px;
+    background: var(--surface2); border: 0.5px solid var(--border2); border-radius: var(--radius-sm);
+    color: var(--text); outline: none; cursor: pointer;
+  }
+
+  .result-hero {
+    background: linear-gradient(135deg, rgba(108,99,255,0.2), rgba(74,222,128,0.1));
+    border: 1px solid rgba(108,99,255,0.3);
+    border-radius: var(--radius); padding: 1.5rem; text-align: center; margin-bottom: 1rem;
+  }
+  .result-hero .label { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+  .result-hero .value { font-size: 2.5rem; font-weight: 700; color: var(--accent); }
+  .result-hero .sub { font-size: 13px; color: var(--text2); margin-top: 6px; }
+
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 1rem; }
+  .metric { background: var(--surface2); border-radius: var(--radius-sm); padding: 12px; }
+  .metric .m-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .metric .m-val { font-size: 18px; font-weight: 600; }
+
+  .formula-box {
+    background: var(--surface2); border-radius: var(--radius-sm);
+    padding: 12px; font-family: monospace; font-size: 12px;
+    color: var(--text2); line-height: 1.8; margin-bottom: 1rem;
+    border-right: 3px solid var(--accent);
+  }
+
+  .session-summary {
+    background: rgba(251,191,36,0.08); border: 1px solid rgba(251,191,36,0.25);
+    border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem;
+  }
+  .session-summary .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .session-summary .title { font-size: 15px; font-weight: 600; }
+  .badge { display: inline-block; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; }
+  .badge-live { background: rgba(248,113,113,0.15); color: var(--danger); border: 0.5px solid var(--danger); }
+  .badge-warn { background: rgba(251,191,36,0.15); color: var(--warn); }
+  .badge-info { background: rgba(96,165,250,0.15); color: var(--info); }
+
+  .total-card {
+    background: linear-gradient(135deg, rgba(74,222,128,0.15), rgba(108,99,255,0.1));
+    border: 1px solid rgba(74,222,128,0.3);
+    border-radius: var(--radius); padding: 1.5rem; text-align: center; margin-bottom: 1rem;
+  }
+  .total-card .t-label { font-size: 13px; color: var(--text2); margin-bottom: 6px; }
+  .total-card .t-value { font-size: 2rem; font-weight: 700; color: var(--accent2); }
+  .total-card .t-sub { font-size: 12px; color: var(--text2); margin-top: 6px; }
+
+  footer { text-align: center; margin-top: 3rem; color: var(--text3); font-size: 13px; }
+  footer span { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <h1>حاسبة كريدت <span>Win Win</span></h1>
+    <p>نموذج تفاعلي لحساب قيمة الكريدت والجلسات الإعلانية</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('base',this)">الكريدت الأساسي</button>
+    <button class="tab" onclick="switchTab('session',this)">Prime Time Session</button>
+    <button class="tab" onclick="switchTab('result',this)">النتيجة الكاملة</button>
+  </div>
+
+  <!-- TAB 1 -->
+  <div class="panel active" id="tab-base">
+    <div class="grid">
+      <div>
+        <p class="section-label">مدخلات المستخدم</p>
+        <div class="card">
+          <div class="field">
+            <div class="field-header">
+              <span class="field-label">عدد المتابعين</span>
+              <span class="field-value" id="fol-out">5,000</span>
+            </div>
+            <input type="range" id="followers" min="100" max="500000" step="100" value="5000" oninput="calc()">
+            <div class="tick-row"><span>100</span><span>Nano</span><span>Micro</span><span>Macro</span><span>500K</span></div>
+          </div>
+          <div class="field">
+            <div class="field-header">
+              <span class="field-label">نسبة التفاعل (Engagement)</span>
+              <span class="field-value" id="eng-out">3.0%</span>
+            </div>
+            <input type="range" id="engagement" min="0.5" max="20" step="0.5" value="3" oninput="calc()">
+            <div class="tick-row"><span>0.5%</span><span>متوسط 3%</span><span>ممتاز 10%</span><span>20%</span></div>
+          </div>
+          <div class="field">
+            <div class="field-header"><span class="field-label">المنصة</span></div>
+            <div class="btn-grid" id="platform-btns">
+              <button class="btn-opt active" onclick="setPlatform('Snapchat',2.0,this)">Snapchat<br><span style="color:var(--accent);font-weight:700">×2.0</span></button>
+              <button class="btn-opt" onclick="setPlatform('TikTok',1.8,this)">TikTok<br><span style="opacity:.7">×1.8</span></button>
+              <button class="btn-opt" onclick="setPlatform('Instagram',1.5,this)">Instagram<br><span style="opacity:.7">×1.5</span></button>
+              <button class="btn-opt" onclick="setPlatform('X / Twitter',1.0,this)">X / Twitter<br><span style="opacity:.7">×1.0</span></button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-header"><span class="field-label">نوع الكريدت (اختيار الشركة)</span></div>
+            <select id="credit-type" onchange="calc()">
+              <option value="discount">نسبة خصم %</option>
+              <option value="riyal">رصيد بالريال</option>
+              <option value="coupon">كوبون مباشر</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <div class="field-header">
+              <span class="field-label" id="base-label">الحد الأقصى للخصم (الشركة تحدده)</span>
+              <span class="field-value" id="base-out">20%</span>
+            </div>
+            <input type="range" id="base-val" min="5" max="50" step="1" value="20" oninput="calc()">
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="section-label">النتيجة</p>
+        <div class="result-hero">
+          <p class="label">الكريدت المستحق</p>
+          <p class="value" id="base-result">12%</p>
+          <p class="sub" id="base-result-sub">خصم على المنتج</p>
+        </div>
+        <div class="metrics">
+          <div class="metric"><p class="m-label">نقاط المتابعين</p><p class="m-val" id="fol-score">25</p></div>
+          <div class="metric"><p class="m-label">نقاط التفاعل</p><p class="m-val" id="eng-score">15</p></div>
+          <div class="metric"><p class="m-label">مضاعف المنصة</p><p class="m-val" id="plat-mult" style="color:var(--accent)">×2.0</p></div>
+          <div class="metric"><p class="m-label">النسبة النهائية</p><p class="m-val" id="final-pct">60%</p></div>
+        </div>
+        <div class="formula-box" id="formula-txt"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2 -->
+  <div class="panel" id="tab-session">
+    <div class="grid">
+      <div>
+        <p class="section-label">إعدادات الجلسة (الشركة تحددها)</p>
+        <div class="card">
+          <div class="field">
+            <div class="field-header"><span class="field-label">وقت الجلسة</span></div>
+            <div class="btn-grid" id="time-btns">
+              <button class="btn-opt active-warn" onclick="setTime('ذروة المساء',2.5,this)">ذروة المساء<br><span style="font-size:11px;opacity:.8">8م – 11م · ×2.5</span></button>
+              <button class="btn-opt" onclick="setTime('وقت الغداء',1.8,this)">وقت الغداء<br><span style="font-size:11px;opacity:.8">12م – 2م · ×1.8</span></button>
+              <button class="btn-opt" onclick="setTime('الصباح',1.3,this)">الصباح<br><span style="font-size:11px;opacity:.8">7ص – 10ص · ×1.3</span></button>
+              <button class="btn-opt" onclick="setTime('وقت مخصص',2.0,this)">وقت مخصص<br><span style="font-size:11px;opacity:.8">الشركة تحدده</span></button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-header">
+              <span class="field-label">مدة الجلسة</span>
+              <span class="field-value" id="dur-out">60 دقيقة</span>
+            </div>
+            <input type="range" id="duration" min="15" max="240" step="15" value="60" oninput="calc()">
+            <div class="tick-row"><span>15د</span><span>ساعة</span><span>4 ساعات</span></div>
+          </div>
+          <div class="field">
+            <div class="field-header">
+              <span class="field-label">عدد المقاعد (أقصى مشاركين)</span>
+              <span class="field-value" id="seats-out">100</span>
+            </div>
+            <input type="range" id="seats" min="10" max="1000" step="10" value="100" oninput="calc()">
+            <div class="tick-row"><span>10</span><span>100</span><span>500</span><span>1,000</span></div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <div class="field-header">
+              <span class="field-label">ميزانية الجلسة الإضافية (ريال)</span>
+              <span class="field-value" id="budget-out">500 ر</span>
+            </div>
+            <input type="range" id="budget" min="100" max="10000" step="100" value="500" oninput="calc()">
+            <div class="tick-row"><span>100 ر</span><span>1,000 ر</span><span>10,000 ر</span></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="section-label">ملخص الجلسة</p>
+        <div class="session-summary">
+          <div class="top">
+            <span class="title" id="session-title">ذروة المساء — 8م إلى 11م</span>
+            <span class="badge badge-live">نشط</span>
+          </div>
+          <p style="font-size:13px;color:var(--text2)" id="session-details">60 دقيقة · 100 مقعد</p>
+        </div>
+        <div class="metrics">
+          <div class="metric"><p class="m-label">مضاعف الوقت</p><p class="m-val" id="time-mult" style="color:var(--warn)">×2.5</p></div>
+          <div class="metric"><p class="m-label">بونص للمستخدم</p><p class="m-val" id="session-bonus" style="color:var(--accent2)">+5 ر</p></div>
+          <div class="metric"><p class="m-label">تكلفة الشركة</p><p class="m-val" id="company-cost">500 ر</p></div>
+          <div class="metric"><p class="m-label">عمولة التطبيق (15%)</p><p class="m-val" id="session-comm" style="color:var(--accent)">75 ر</p></div>
+        </div>
+        <div class="card" style="text-align:center">
+          <p style="font-size:13px;color:var(--text2);margin-bottom:8px">الكريدت الكلي داخل الجلسة</p>
+          <p id="session-total" style="font-size:1.6rem;font-weight:700;color:var(--warn)">12% + 5 ر بونص</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3 -->
+  <div class="panel" id="tab-result">
+    <div class="grid">
+      <div>
+        <p class="section-label">ملخص المستخدم</p>
+        <div class="total-card">
+          <p class="t-label">إجمالي الكريدت</p>
+          <p class="t-value" id="total-user">12%</p>
+          <p class="t-sub" id="total-breakdown">12% أساسي + 5 ر بونص جلسة</p>
+        </div>
+        <div class="metrics">
+          <div class="metric"><p class="m-label">الكريدت الأساسي</p><p class="m-val" id="r-base">12%</p></div>
+          <div class="metric"><p class="m-label">بونص الجلسة</p><p class="m-val" id="r-bonus" style="color:var(--warn)">+5 ر</p></div>
+          <div class="metric"><p class="m-label">المنصة</p><p class="m-val" id="r-platform">Snapchat</p></div>
+          <div class="metric"><p class="m-label">وقت النشر</p><p class="m-val" id="r-time">ذروة المساء</p></div>
+        </div>
+      </div>
+      <div>
+        <p class="section-label">ملخص التطبيق والشركة</p>
+        <div class="result-hero" style="margin-bottom:1rem">
+          <p class="label">عمولة التطبيق (كريدت + جلسة)</p>
+          <p class="value" id="total-app">75 ر</p>
+          <p class="sub" id="app-breakdown">0.6% كريدت + 75 ر جلسة</p>
+        </div>
+        <div class="formula-box" id="full-formula"></div>
+        <div style="background:var(--surface2);border-radius:var(--radius-sm);padding:14px;border-right:3px solid var(--accent2)">
+          <p style="font-size:12px;color:var(--text3);margin-bottom:6px">ملاحظة للتفاوض</p>
+          <p style="font-size:13px;color:var(--text2);line-height:1.7" id="negotiation-note">
+            نسبة 5% من الكريدت الأساسي و15% من ميزانية الجلسة — قابلة للتعديل حسب حجم الشركة.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p>Win Win App · نموذج داخلي للتفاوض — <span>سري</span></p>
+  </footer>
+</div>
+
+<script>
+var platMult = 2.0, platName = 'Snapchat';
+var timeMult = 2.5, timeName = 'ذروة المساء';
+
+function switchTab(t, btn) {
+  document.querySelectorAll('.panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('tab-'+t).classList.add('active');
+  document.querySelectorAll('.tab').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+}
+
+function setPlatform(name, mult, btn) {
+  platMult = mult; platName = name;
+  document.querySelectorAll('#platform-btns .btn-opt').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  calc();
+}
+
+function setTime(name, mult, btn) {
+  timeMult = mult; timeName = name;
+  var labels = {'ذروة المساء':'ذروة المساء — 8م إلى 11م','وقت الغداء':'وقت الغداء — 12م إلى 2م','الصباح':'الصباح — 7ص إلى 10ص','وقت مخصص':'وقت مخصص'};
+  document.getElementById('session-title').textContent = labels[name] || name;
+  document.querySelectorAll('#time-btns .btn-opt').forEach(function(b){ b.classList.remove('active-warn'); });
+  btn.classList.add('active-warn');
+  calc();
+}
+
+function folScore(f) {
+  if(f<1000) return 5; if(f<10000) return 15; if(f<50000) return 30;
+  if(f<100000) return 50; if(f<250000) return 70; return 90;
+}
+
+function calc() {
+  var f = parseInt(document.getElementById('followers').value);
+  var e = parseFloat(document.getElementById('engagement').value);
+  var baseVal = parseInt(document.getElementById('base-val').value);
+  var type = document.getElementById('credit-type').value;
+  var dur = parseInt(document.getElementById('duration').value);
+  var seats = parseInt(document.getElementById('seats').value);
+  var budget = parseInt(document.getElementById('budget').value);
+
+  document.getElementById('fol-out').textContent = f.toLocaleString('ar-SA');
+  document.getElementById('eng-out').textContent = e.toFixed(1)+'%';
+  document.getElementById('dur-out').textContent = dur+' دقيقة';
+  document.getElementById('seats-out').textContent = seats.toLocaleString('ar-SA');
+  document.getElementById('budget-out').textContent = budget.toLocaleString('ar-SA')+' ر';
+  document.getElementById('base-out').textContent = baseVal+(type==='riyal'?' ر':'%');
+
+  if(type==='discount'){ document.getElementById('base-label').textContent='الحد الأقصى للخصم %'; }
+  else if(type==='riyal'){ document.getElementById('base-label').textContent='الرصيد الأقصى (ريال)'; }
+  else { document.getElementById('base-label').textContent='قيمة الكوبون القصوى'; }
+
+  var fs = folScore(f);
+  var es = Math.min(100, Math.round(e*5));
+  var ratio = Math.min(1,(fs*0.5+es*0.5)/100);
+  var baseCredit = Math.round(baseVal*ratio*platMult*10)/10;
+
+  var creditLabel, creditSub;
+  if(type==='discount'){
+    baseCredit = Math.min(baseCredit, baseVal);
+    creditLabel = baseCredit.toFixed(1)+'%';
+    creditSub = 'خصم على المنتج';
+  } else if(type==='riyal'){
+    var r = Math.round(baseCredit*2);
+    creditLabel = r.toLocaleString('ar-SA')+' ر';
+    creditSub = 'رصيد في التطبيق';
+  } else {
+    creditLabel = baseCredit>=baseVal*0.7?'كوبون مميز':baseCredit>=baseVal*0.3?'كوبون عادي':'كوبون أساسي';
+    creditSub = 'كوبون مباشر من الشركة';
+  }
+
+  var bonusPerUser = Math.round(budget/seats);
+  var sessionComm = Math.round(budget*0.15);
+  var baseComm = Math.round(baseCredit*0.05*100)/100;
+
+  document.getElementById('base-result').textContent = creditLabel;
+  document.getElementById('base-result-sub').textContent = creditSub;
+  document.getElementById('fol-score').textContent = fs;
+  document.getElementById('eng-score').textContent = es;
+  document.getElementById('plat-mult').textContent = '×'+platMult.toFixed(1);
+  document.getElementById('final-pct').textContent = Math.round(ratio*100)+'%';
+  document.getElementById('formula-txt').textContent =
+    'نقاط = (متابعين×0.5 + تفاعل×0.5) / 100\n'+
+    'كريدت = حد_الشركة × نقاط × ×منصة\n'+
+    'عمولة = كريدت × 5%';
+
+  document.getElementById('session-details').textContent = dur+' دقيقة · '+seats.toLocaleString('ar-SA')+' مقعد';
+  document.getElementById('time-mult').textContent = '×'+timeMult.toFixed(1);
+  document.getElementById('session-bonus').textContent = '+'+bonusPerUser.toLocaleString('ar-SA')+' ر';
+  document.getElementById('company-cost').textContent = budget.toLocaleString('ar-SA')+' ر';
+  document.getElementById('session-comm').textContent = sessionComm.toLocaleString('ar-SA')+' ر';
+  document.getElementById('session-total').textContent = creditLabel+' + '+bonusPerUser+' ر بونص';
+
+  document.getElementById('total-user').textContent = creditLabel;
+  document.getElementById('total-breakdown').textContent = creditLabel+' أساسي + '+bonusPerUser+' ر بونص جلسة';
+  document.getElementById('r-base').textContent = creditLabel;
+  document.getElementById('r-bonus').textContent = '+'+bonusPerUser+' ر';
+  document.getElementById('r-platform').textContent = platName;
+  document.getElementById('r-time').textContent = timeName;
+  document.getElementById('total-app').textContent = (sessionComm+Math.round(baseComm)).toLocaleString('ar-SA')+' ر';
+  document.getElementById('app-breakdown').textContent = baseComm+' كريدت + '+sessionComm+' ر جلسة';
+  document.getElementById('full-formula').textContent =
+    'كريدت = حد_الشركة × نقاط × ×منصة\n'+
+    'بونص = ميزانية_الجلسة ÷ عدد_المقاعد\n'+
+    'عمولة_التطبيق = (كريدت×5%) + (ميزانية×15%)';
+}
+
+calc();
+</script>
+</body>
+</html>
