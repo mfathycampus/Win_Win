@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Win Win — MVP v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#07090F;--surface:#0E1120;--s2:#141729;--s3:#1A1F35;--s4:#20263E;
+  --accent:#5C5FE8;--a2:#7B7EF5;--aL:rgba(92,95,232,.14);
+  --green:#1FD07A;--gL:rgba(31,208,122,.11);
+  --warn:#F5A623;--wL:rgba(245,166,35,.11);
+  --danger:#EF5350;--dL:rgba(239,83,80,.11);
+  --info:#38BDF8;--iL:rgba(56,189,248,.11);
+  --white:#F0F2FF;--t1:#D8DCF5;--t2:#7B82A8;--t3:#3D4468;
+  --bd:rgba(255,255,255,.07);--bd2:rgba(255,255,255,.12);
+  --r:10px;--rl:14px;--rs:6px;
+  --sidebar:240px;
+}
+html,body{height:100%;font-family:'Cairo',sans-serif;background:var(--bg);color:var(--t1)}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;overflow:hidden}
+.sidebar{width:var(--sidebar);background:var(--surface);border-left:1px solid var(--bd);display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.main-area{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{height:56px;background:var(--surface);border-bottom:1px solid var(--bd);display:flex;align-items:center;justify-content:space-between;padding:0 1.25rem;flex-shrink:0}
+.content{flex:1;overflow-y:auto;padding:1.5rem}
+
+/* ── SIDEBAR ── */
+.sidebar-logo{padding:1.1rem 1.1rem .8rem;font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--white);border-bottom:1px solid var(--bd);flex-shrink:0}
+.sidebar-logo span{color:var(--a2)}
+.sidebar-section{padding:.5rem .7rem;font-size:10px;font-weight:700;letter-spacing:.1em;color:var(--t3);text-transform:uppercase;margin-top:.5rem}
+.nav-item{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:var(--r);cursor:pointer;font-size:13px;font-weight:500;color:var(--t2);transition:all .15s;margin:2px 6px}
+.nav-item:hover{background:var(--s3);color:var(--t1)}
+.nav-item.active{background:var(--aL);color:var(--a2)}
+.nav-item .ni{font-size:1rem;flex-shrink:0;width:20px;text-align:center}
+.brand-item{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:var(--r);cursor:pointer;font-size:13px;color:var(--t2);transition:all .15s;margin:2px 6px;border:1px solid transparent}
+.brand-item:hover{background:var(--s3);color:var(--t1)}
+.brand-item.active{background:var(--s3);border-color:var(--bd2);color:var(--t1)}
+.brand-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;flex-shrink:0;font-weight:700}
+.brand-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.brand-badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:10px;background:var(--aL);color:var(--a2)}
+.sidebar-footer{margin-top:auto;padding:.75rem;border-top:1px solid var(--bd)}
+
+/* ── TOPBAR ── */
+.page-title{font-size:15px;font-weight:700;color:var(--white)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.lang-toggle{display:flex;background:var(--s2);border-radius:var(--rs);overflow:hidden;border:1px solid var(--bd)}
+.lang-btn{padding:5px 12px;font-size:11px;font-weight:700;border:none;background:transparent;color:var(--t2);cursor:pointer;transition:all .15s}
+.lang-btn.active{background:var(--accent);color:#fff}
+.mode-pill{display:flex;background:var(--s2);border:1px solid var(--bd);border-radius:var(--rs);overflow:hidden}
+.mode-btn{padding:6px 14px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;border:none;background:transparent;color:var(--t2);cursor:pointer;transition:all .15s}
+.mode-btn.active{background:var(--accent);color:#fff}
+
+/* ── CARDS ── */
+.card{background:var(--surface);border:1px solid var(--bd);border-radius:var(--rl);padding:1.25rem}
+.card-s{background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);padding:1rem}
+.card-xs{background:var(--s3);border-radius:var(--rs);padding:.75rem}
+
+/* ── METRICS ── */
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:1.5rem}
+.metric{background:var(--s2);border-radius:var(--r);padding:1rem;border:1px solid var(--bd)}
+.metric .mv{font-family:'Syne',sans-serif;font-size:1.7rem;font-weight:800;color:var(--white);line-height:1}
+.metric .ml{font-size:11px;color:var(--t2);margin-top:5px}
+.metric .md{font-size:11px;margin-top:3px}
+
+/* ── GRID ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
+@media(max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}.g2{grid-template-columns:1fr}.app{flex-direction:column}.sidebar{width:100%;height:auto;flex-direction:row;overflow-x:auto}.sidebar-section{display:none}}
+
+/* ── BUTTONS ── */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 18px;font-family:'Cairo',sans-serif;font-size:13px;font-weight:600;border-radius:var(--r);border:none;cursor:pointer;transition:all .2s;white-space:nowrap}
+.btn-p{background:var(--accent);color:#fff}.btn-p:hover{background:var(--a2)}
+.btn-g{background:var(--green);color:#000}.btn-g:hover{opacity:.9}
+.btn-w{background:var(--warn);color:#000}.btn-w:hover{opacity:.9}
+.btn-o{background:transparent;border:1px solid var(--bd2);color:var(--t1)}.btn-o:hover{border-color:var(--accent);color:var(--a2)}
+.btn-d{background:var(--dL);border:1px solid rgba(239,83,80,.25);color:var(--danger)}.btn-d:hover{opacity:.8}
+.btn-full{width:100%;justify-content:center}
+.btn-sm{padding:6px 12px;font-size:12px}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;white-space:nowrap}
+.bg{background:var(--gL);color:var(--green);border:1px solid rgba(31,208,122,.2)}
+.ba{background:var(--aL);color:var(--a2);border:1px solid rgba(92,95,232,.2)}
+.bw{background:var(--wL);color:var(--warn);border:1px solid rgba(245,166,35,.2)}
+.bd2{background:var(--dL);color:var(--danger);border:1px solid rgba(239,83,80,.2)}
+.bi{background:var(--iL);color:var(--info);border:1px solid rgba(56,189,248,.2)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:3px;background:var(--s2);padding:4px;border-radius:var(--r);margin-bottom:1.25rem;border:1px solid var(--bd)}
+.tab{flex:1;padding:7px 10px;font-family:'Cairo',sans-serif;font-size:12px;font-weight:600;border:none;border-radius:var(--rs);background:transparent;color:var(--t2);cursor:pointer;transition:all .15s}
+.tab.active{background:var(--surface);color:var(--white)}
+
+/* ── FORM ── */
+.fg{margin-bottom:1rem}
+label{font-size:12px;color:var(--t2);display:block;margin-bottom:5px}
+input[type=text],input[type=number],textarea,select{width:100%;background:var(--s3);border:1px solid var(--bd2);border-radius:var(--rs);padding:9px 12px;font-family:'Cairo',sans-serif;font-size:13px;color:var(--t1);outline:none;transition:border .15s}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:70px}
+.color-swatches{display:flex;gap:8px;flex-wrap:wrap}
+.swatch{width:28px;height:28px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .15s}
+.swatch.sel{border-color:var(--white);transform:scale(1.15)}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;padding:1rem}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--bd2);border-radius:var(--rl);padding:1.5rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto}
+.modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.25rem}
+.modal-hd h2{font-size:16px;font-weight:700}
+.modal-close{background:none;border:none;color:var(--t2);font-size:1.2rem;cursor:pointer}
+
+/* ── PLATFORM GRID ── */
+.plat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:1rem 0}
+.plat-btn{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 6px;background:var(--s2);border:1px solid var(--bd);border-radius:var(--r);cursor:pointer;transition:all .2s;font-size:11px;color:var(--t2);font-family:'Cairo',sans-serif}
+.plat-btn:hover{border-color:var(--accent);color:var(--a2)}
+.plat-btn.done{border-color:var(--green);color:var(--green);background:var(--gL)}
+.plat-btn .pi{font-size:1.4rem}
+
+/* ── AD CARD ── */
+.ad-card{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rl);overflow:hidden;transition:border-color .2s}
+.ad-card:hover{border-color:var(--bd2)}
+.ad-thumb{height:110px;display:flex;align-items:center;justify-content:center;font-size:2.5rem;background:var(--s3)}
+.ad-body{padding:.9rem}
+
+/* ── OVERVIEW BRAND CARD ── */
+.brand-ov-card{background:var(--s2);border:1px solid var(--bd);border-radius:var(--rl);padding:1.1rem;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.brand-ov-card:hover{border-color:var(--bd2);transform:translateY(-1px)}
+.brand-ov-card.active-brand{border-color:var(--accent)}
+.brand-ov-strip{height:4px;border-radius:2px;margin-bottom:.9rem}
+
+/* ── EMPTY ── */
+.empty{text-align:center;padding:3rem 1rem;color:var(--t2)}
+.empty .ei{font-size:2.5rem;margin-bottom:.75rem;opacity:.4}
+.empty p{font-size:13px}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th{padding:8px 10px;color:var(--t2);font-weight:600;text-align:right;border-bottom:1px solid var(--bd)}
+.tbl td{padding:9px 10px;border-bottom:1px solid var(--bd);color:var(--t1)}
+.tbl tr:last-child td{border-bottom:none}
+
+/* ── PROGRESS ── */
+.prog{height:5px;background:var(--s3);border-radius:3px;overflow:hidden}
+.prog-f{height:100%;border-radius:3px;transition:width .5s}
+
+/* ── NOTIF ── */
+.notif{position:fixed;bottom:1.5rem;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface);border:1px solid var(--bd2);border-radius:var(--r);padding:10px 18px;font-size:13px;font-weight:600;transition:transform .3s;z-index:400;white-space:nowrap}
+.notif.show{transform:translateX(-50%) translateY(0)}
+.notif.ok{border-color:var(--green);color:var(--green)}
+.notif.warn{border-color:var(--warn);color:var(--warn)}
+
+/* ── COUNTDOWN ── */
+.cd{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;color:var(--warn)}
+
+/* ── USER VIEW ── */
+.user-wrap{max-width:480px;margin:0 auto}
+.credit-pill{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--aL),var(--gL));border:1px solid rgba(92,95,232,.3);border-radius:20px;padding:6px 14px;font-weight:700;color:var(--white);font-size:14px}
+
+/* ── SESSION BANNER ── */
+.session-banner{display:flex;align-items:center;justify-content:space-between;background:var(--wL);border:1px solid rgba(245,166,35,.3);border-radius:var(--r);padding:10px 14px;margin-bottom:1.1rem}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fu{animation:fadeUp .25s ease forwards}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ── SIDEBAR ── -->
+<div class="sidebar" id="sidebar">
+  <div class="sidebar-logo">WIN<span>WIN</span></div>
+
+  <div class="sidebar-section" data-ar="التنقل" data-en="Navigate">التنقل</div>
+  <div class="nav-item active" onclick="goPage('overview',this)" id="nav-overview">
+    <span class="ni">🏠</span><span data-ar="نظرة عامة" data-en="Overview">نظرة عامة</span>
+  </div>
+  <div class="nav-item" onclick="goPage('user',this)" id="nav-user">
+    <span class="ni">👤</span><span data-ar="واجهة المستخدم" data-en="User View">واجهة المستخدم</span>
+  </div>
+
+  <div class="sidebar-section" style="display:flex;align-items:center;justify-content:space-between;padding-left:.7rem">
+    <span data-ar="البراندات" data-en="Brands">البراندات</span>
+    <button onclick="openModal('modal-brand')" style="background:var(--aL);border:none;color:var(--a2);border-radius:4px;width:20px;height:20px;cursor:pointer;font-size:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0">+</button>
+  </div>
+  <div id="brand-nav"></div>
+
+  <div class="sidebar-footer">
+    <div class="lang-toggle" style="width:100%">
+      <button class="lang-btn active" onclick="setLang('ar')" style="flex:1">عربي</button>
+      <button class="lang-btn" onclick="setLang('en')" style="flex:1">English</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN AREA ── -->
+<div class="main-area">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span class="page-title" id="page-title" data-ar="نظرة عامة" data-en="Overview">نظرة عامة</span>
+      <span id="brand-badge-top" style="display:none"></span>
+    </div>
+    <div class="topbar-actions">
+      <div id="topbar-btns"></div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ── PAGE: OVERVIEW ── -->
+    <div id="page-overview" class="fu">
+      <div class="metrics" id="ov-metrics"></div>
+
+      <div class="g2" style="margin-bottom:1.5rem">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+            <p style="font-size:13px;font-weight:600;color:var(--white)" data-ar="أداء البراندات" data-en="Brand Performance">أداء البراندات</p>
+          </div>
+          <div id="brands-perf"></div>
+        </div>
+        <div class="card">
+          <p style="font-size:13px;font-weight:600;color:var(--white);margin-bottom:1rem" data-ar="آخر النشرات" data-en="Recent Posts">آخر النشرات</p>
+          <div id="recent-log"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem">
+          <p style="font-size:13px;font-weight:600;color:var(--white)" data-ar="كل البراندات" data-en="All Brands">كل البراندات</p>
+          <button class="btn btn-p btn-sm" onclick="openModal('modal-brand')">+ <span data-ar="برند جديد" data-en="New Brand">برند جديد</span></button>
+        </div>
+        <div class="g3" id="brands-grid"></div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: BRAND DETAIL ── -->
+    <div id="page-brand" style="display:none" class="fu">
+      <div class="tabs" id="brand-tabs">
+        <button class="tab active" onclick="brandTab('ads',this)" data-ar="الإعلانات" data-en="Ads">الإعلانات</button>
+        <button class="tab" onclick="brandTab('sessions',this)" data-ar="Prime Sessions" data-en="Prime Sessions">Prime Sessions</button>
+        <button class="tab" onclick="brandTab('log',this)" data-ar="سجل النشرات" data-en="Post Log">سجل النشرات</button>
+        <button class="tab" onclick="brandTab('settings',this)" data-ar="الإعدادات" data-en="Settings">الإعدادات</button>
+      </div>
+
+      <div id="btab-ads">
+        <div class="metrics" id="brand-metrics"></div>
+        <div class="g3" id="brand-ads-grid"></div>
+      </div>
+      <div id="btab-sessions" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+          <p style="font-size:13px;color:var(--t2)" data-ar="جلسات الذروة لهذا البرند" data-en="Prime sessions for this brand">جلسات الذروة لهذا البرند</p>
+          <button class="btn btn-w btn-sm" onclick="openModal('modal-session')">+ <span data-ar="جلسة جديدة" data-en="New Session">جلسة جديدة</span></button>
+        </div>
+        <div id="brand-sessions-list"></div>
+      </div>
+      <div id="btab-log" style="display:none">
+        <div class="card"><div id="brand-log-table"></div></div>
+      </div>
+      <div id="btab-settings" style="display:none">
+        <div class="card" style="max-width:480px" id="brand-settings-panel"></div>
+      </div>
+    </div>
+
+    <!-- ── PAGE: USER VIEW ── -->
+    <div id="page-user" style="display:none" class="fu">
+      <div class="user-wrap">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:36px;height:36px;border-radius:50%;background:var(--aL);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--a2)">أح</div>
+            <div>
+              <p style="font-weight:600;font-size:14px" data-ar="أحمد السعيد" data-en="Ahmed Al-Saeed">أحمد السعيد</p>
+              <p style="font-size:11px;color:var(--t2)" data-ar="12,400 متابع · 4.2% تفاعل" data-en="12,400 followers · 4.2% engagement">12,400 متابع · 4.2% تفاعل</p>
+            </div>
+          </div>
+          <div class="credit-pill">⭐ <span id="ucredit">0 ر</span></div>
+        </div>
+
+        <div id="user-session-banner" style="display:none"></div>
+
+        <div class="tabs">
+          <button class="tab active" onclick="uTab('browse',this)" data-ar="تصفح الإعلانات" data-en="Browse Ads">تصفح الإعلانات</button>
+          <button class="tab" onclick="uTab('history',this)" data-ar="نشراتي" data-en="My Posts">نشراتي</button>
+        </div>
+        <div id="utab-browse"><div id="user-ads"></div></div>
+        <div id="utab-history" style="display:none"><div id="user-hist"></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- MODALS -->
+
+<!-- NEW BRAND -->
+<div class="overlay" id="modal-brand">
+  <div class="modal">
+    <div class="modal-hd"><h2 data-ar="برند جديد" data-en="New Brand">برند جديد</h2><button class="modal-close" onclick="closeModal('modal-brand')">✕</button></div>
+    <div class="fg"><label data-ar="اسم البرند" data-en="Brand Name">اسم البرند</label><input type="text" id="b-name" placeholder="مثال: بيبسي، ليفانتي..."></div>
+    <div class="fg"><label data-ar="القطاع" data-en="Sector">القطاع</label>
+      <select id="b-sector">
+        <option data-ar="مطاعم وكافيهات" data-en="Restaurants & Cafes">مطاعم وكافيهات</option>
+        <option data-ar="مشروبات" data-en="Beverages">مشروبات</option>
+        <option data-ar="ملابس وأزياء" data-en="Fashion">ملابس وأزياء</option>
+        <option data-ar="تقنية" data-en="Technology">تقنية</option>
+        <option data-ar="رياضة ولياقة" data-en="Sports & Fitness">رياضة ولياقة</option>
+        <option data-ar="أخرى" data-en="Other">أخرى</option>
+      </select>
+    </div>
+    <div class="fg"><label data-ar="إيموجي البرند" data-en="Brand Emoji">إيموجي البرند</label><input type="text" id="b-emoji" value="🏢" style="font-size:1.4rem;text-align:center;width:80px"></div>
+    <div class="fg">
+      <label data-ar="لون البرند" data-en="Brand Color">لون البرند</label>
+      <div class="color-swatches">
+        <div class="swatch sel" style="background:#5C5FE8" data-c="#5C5FE8" onclick="pickColor(this)"></div>
+        <div class="swatch" style="background:#1FD07A" data-c="#1FD07A" onclick="pickColor(this)"></div>
+        <div class="swatch" style="background:#F5A623" data-c="#F5A623" onclick="pickColor(this)"></div>
+        <div class="swatch" style="background:#EF5350" data-c="#EF5350" onclick="pickColor(this)"></div>
+        <div class="swatch" style="background:#38BDF8" data-c="#38BDF8" onclick="pickColor(this)"></div>
+        <div class="swatch" style="background:#E879F9" data-c="#E879F9" onclick="pickColor(this)"></div>
+        <div class="swatch" style="background:#FB923C" data-c="#FB923C" onclick="pickColor(this)"></div>
+        <div class="swatch" style="background:#A3E635" data-c="#A3E635" onclick="pickColor(this)"></div>
+      </div>
+    </div>
+    <div class="fg"><label data-ar="ميزانية الكريدت الشهرية (ريال)" data-en="Monthly Credit Budget (SAR)">ميزانية الكريدت الشهرية (ريال)</label><input type="number" id="b-budget" value="5000" min="500" step="500"></div>
+    <button class="btn btn-p btn-full" onclick="createBrand()"><span data-ar="إنشاء البرند" data-en="Create Brand">إنشاء البرند</span></button>
+  </div>
+</div>
+
+<!-- NEW AD -->
+<div class="overlay" id="modal-ad">
+  <div class="modal">
+    <div class="modal-hd"><h2 data-ar="إعلان جديد" data-en="New Ad">إعلان جديد</h2><button class="modal-close" onclick="closeModal('modal-ad')">✕</button></div>
+    <div class="fg"><label data-ar="عنوان الإعلان" data-en="Ad Title">عنوان الإعلان</label><input type="text" id="a-title" placeholder="مثال: عرض رمضان الحصري"></div>
+    <div class="fg"><label data-ar="النص التسويقي" data-en="Ad Copy">النص التسويقي</label><textarea id="a-copy" placeholder="النص اللي يظهر مع الإعلان..."></textarea></div>
+    <div class="g2">
+      <div class="fg"><label data-ar="إيموجي" data-en="Emoji">إيموجي</label><input type="text" id="a-emoji" value="🎉" style="font-size:1.4rem;text-align:center"></div>
+      <div class="fg"><label data-ar="أقصى كريدت %" data-en="Max Credit %">أقصى كريدت %</label><input type="number" id="a-max" value="20" min="5" max="50"></div>
+    </div>
+    <button class="btn btn-p btn-full" onclick="createAd()"><span data-ar="نشر الإعلان" data-en="Publish Ad">نشر الإعلان</span></button>
+  </div>
+</div>
+
+<!-- NEW SESSION -->
+<div class="overlay" id="modal-session">
+  <div class="modal">
+    <div class="modal-hd"><h2 data-ar="Prime Session جديدة" data-en="New Prime Session">Prime Session جديدة</h2><button class="modal-close" onclick="closeModal('modal-session')">✕</button></div>
+    <div class="fg"><label data-ar="وقت الجلسة" data-en="Session Time">وقت الجلسة</label>
+      <select id="s-time">
+        <option value="evening">ذروة المساء 8م–11م ×2.5</option>
+        <option value="lunch">وقت الغداء 12م–2م ×1.8</option>
+        <option value="morning">الصباح 7ص–10ص ×1.3</option>
+        <option value="ramadan">رمضان / مناسبات ×3.0</option>
+      </select>
+    </div>
+    <div class="g2">
+      <div class="fg"><label data-ar="المدة (دقيقة)" data-en="Duration (min)">المدة (دقيقة)</label><input type="number" id="s-dur" value="60" min="15" max="240" step="15"></div>
+      <div class="fg"><label data-ar="عدد المقاعد" data-en="Max Seats">عدد المقاعد</label><input type="number" id="s-seats" value="100" min="10" step="10"></div>
+    </div>
+    <div class="fg"><label data-ar="ميزانية البونص (ريال)" data-en="Bonus Budget (SAR)">ميزانية البونص (ريال)</label><input type="number" id="s-budget" value="500" min="100" step="100" oninput="updateBonusPreview()"></div>
+    <div class="card-xs" style="margin-bottom:1rem;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:12px;color:var(--t2)" data-ar="بونص لكل مستخدم" data-en="Bonus per user">بونص لكل مستخدم</span>
+      <span style="font-size:1.2rem;font-weight:700;color:var(--warn)" id="bonus-prev">5 ر</span>
+    </div>
+    <button class="btn btn-w btn-full" onclick="createSession()"><span data-ar="تفعيل الجلسة" data-en="Activate Session">تفعيل الجلسة</span></button>
+  </div>
+</div>
+
+<!-- SHARE -->
+<div class="overlay" id="modal-share">
+  <div class="modal">
+    <div class="modal-hd"><h2 data-ar="انشر واكسب كريدت" data-en="Share & Earn">انشر واكسب كريدت</h2><button class="modal-close" onclick="closeModal('modal-share')">✕</button></div>
+    <div class="card-xs" style="text-align:center;margin-bottom:1rem">
+      <div id="sh-emoji" style="font-size:2rem;margin-bottom:6px">🎉</div>
+      <p id="sh-title" style="font-weight:600;font-size:14px"></p>
+      <p id="sh-copy" style="font-size:12px;color:var(--t2);margin-top:3px"></p>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--aL);border:1px solid rgba(92,95,232,.2);border-radius:var(--r);padding:10px 14px;margin-bottom:1rem">
+      <div><p style="font-size:11px;color:var(--t2)" data-ar="كريدت متوقع" data-en="Expected Credit">كريدت متوقع</p><p id="sh-credit" style="font-size:1.3rem;font-weight:700;color:var(--a2)">8%</p></div>
+      <div id="sh-bonus-box" style="display:none;text-align:center"><p style="font-size:11px;color:var(--warn)">🔥 Bonus</p><p id="sh-bonus-val" style="font-size:1.1rem;font-weight:700;color:var(--warn)">+5 ر</p></div>
+    </div>
+    <p style="font-size:12px;color:var(--t2);margin-bottom:6px" data-ar="اختر المنصة:" data-en="Choose platform:">اختر المنصة:</p>
+    <div class="plat-grid">
+      <button class="plat-btn" id="ps-snap" onclick="doShare('snap')"><span class="pi">👻</span>Snapchat</button>
+      <button class="plat-btn" id="ps-tiktok" onclick="doShare('tiktok')"><span class="pi">🎵</span>TikTok</button>
+      <button class="plat-btn" id="ps-insta" onclick="doShare('insta')"><span class="pi">📸</span>Instagram</button>
+      <button class="plat-btn" id="ps-x" onclick="doShare('x')"><span class="pi">✖</span>X/Twitter</button>
+    </div>
+    <div id="sh-confirm" style="display:none">
+      <div style="text-align:center;padding:1rem">
+        <div style="font-size:2rem;margin-bottom:6px">✅</div>
+        <p style="font-weight:600;color:var(--green)" data-ar="تم النشر!" data-en="Posted!">تم النشر!</p>
+        <p style="font-size:11px;color:var(--t2);margin-top:3px" data-ar="الكريدت ينزل خلال 30 دقيقة" data-en="Credit arrives in 30 min">الكريدت ينزل خلال 30 دقيقة</p>
+        <div class="prog" style="margin-top:10px"><div class="prog-f" id="sh-prog" style="width:0%;background:var(--green)"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+// ── STATE ──
+var S = {
+  lang:'ar', page:'overview', activeBrand:null,
+  brands:[], ads:[], sessions:[], log:[],
+  userCredit:0, activeSession:null, sessionTimer:null, shareAd:null,
+  selColor:'#5C5FE8'
+};
+
+var MULTS={evening:2.5,lunch:1.8,morning:1.3,ramadan:3.0};
+var PNAMES={snap:'Snapchat',tiktok:'TikTok',insta:'Instagram',x:'X/Twitter'};
+var PMULTS={snap:2.0,tiktok:1.8,insta:1.5,x:1.0};
+var TNAMES={ar:{evening:'ذروة المساء',lunch:'وقت الغداء',morning:'الصباح',ramadan:'رمضان'},en:{evening:'Evening Prime',lunch:'Lunch Time',morning:'Morning',ramadan:'Ramadan'}};
+
+// ── LANG ──
+function setLang(l){
+  S.lang=l;
+  document.documentElement.lang=l;document.documentElement.dir=l==='ar'?'rtl':'ltr';
+  document.querySelectorAll('.lang-btn').forEach(function(b,i){b.classList.toggle('active',(i===0&&l==='ar')||(i===1&&l==='en'));});
+  document.querySelectorAll('[data-ar]').forEach(function(el){el.textContent=l==='ar'?el.dataset.ar:el.dataset.en;});
+  renderAll();
+}
+
+// ── COLOR PICK ──
+function pickColor(el){S.selColor=el.dataset.c;document.querySelectorAll('.swatch').forEach(function(s){s.classList.remove('sel');});el.classList.add('sel');}
+
+// ── PAGES ──
+function goPage(p, navEl){
+  S.page=p;
+  ['overview','brand','user'].forEach(function(id){var el=document.getElementById('page-'+id);if(el)el.style.display='none';});
+  var pg=document.getElementById('page-'+p);if(pg){pg.style.display='block';pg.classList.remove('fu');void pg.offsetWidth;pg.classList.add('fu');}
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  if(navEl)navEl.classList.add('active');
+  var titles={overview:{ar:'نظرة عامة',en:'Overview'},user:{ar:'واجهة المستخدم',en:'User View'}};
+  var t=document.getElementById('page-title');
+  if(titles[p])t.textContent=S.lang==='ar'?titles[p].ar:titles[p].en;
+  document.getElementById('brand-badge-top').style.display='none';
+  renderTopbarBtns();renderAll();
+}
+
+function goBrand(brandId){
+  S.activeBrand=brandId;S.page='brand';
+  ['overview','brand','user'].forEach(function(id){var el=document.getElementById('page-'+id);if(el)el.style.display='none';});
+  var pg=document.getElementById('page-brand');pg.style.display='block';pg.classList.remove('fu');void pg.offsetWidth;pg.classList.add('fu');
+  document.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active');});
+  document.querySelectorAll('.brand-item').forEach(function(b){b.classList.toggle('active',b.dataset.bid==brandId);});
+  var brand=S.brands.find(function(b){return b.id==brandId;});
+  if(brand){
+    var t=document.getElementById('page-title');t.textContent=brand.name;
+    var bb=document.getElementById('brand-badge-top');
+    bb.style.display='inline-flex';bb.innerHTML='<span class="badge ba">'+brand.sector+'</span>';
+  }
+  brandTab('ads',null);renderTopbarBtns();renderAll();
+}
+
+// ── TOPBAR BTNS ──
+function renderTopbarBtns(){
+  var c=document.getElementById('topbar-btns');
+  if(S.page==='overview'){
+    c.innerHTML='<button class="btn btn-p btn-sm" onclick="openModal(\'modal-brand\')">+ <span>'+(S.lang==='ar'?'برند جديد':'New Brand')+'</span></button>';
+  } else if(S.page==='brand'){
+    c.innerHTML='<button class="btn btn-p btn-sm" onclick="openModal(\'modal-ad\')" style="margin-left:6px">+ <span>'+(S.lang==='ar'?'إعلان جديد':'New Ad')+'</span></button>'+
+    '<button class="btn btn-w btn-sm" onclick="openModal(\'modal-session\')">🔥 <span>'+(S.lang==='ar'?'جلسة ذروة':'Prime Session')+'</span></button>';
+  } else { c.innerHTML=''; }
+}
+
+// ── TABS ──
+function brandTab(t,btn){
+  ['ads','sessions','log','settings'].forEach(function(id){var el=document.getElementById('btab-'+id);if(el)el.style.display='none';});
+  var el=document.getElementById('btab-'+t);if(el)el.style.display='block';
+  document.querySelectorAll('#brand-tabs .tab').forEach(function(b){b.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  else{var btns=document.querySelectorAll('#brand-tabs .tab');if(btns[0])btns[0].classList.add('active');}
+  renderAll();
+}
+function uTab(t,btn){
+  ['browse','history'].forEach(function(id){var el=document.getElementById('utab-'+id);if(el)el.style.display='none';});
+  var el=document.getElementById('utab-'+t);if(el)el.style.display='block';
+  document.querySelectorAll('#page-user .tabs .tab').forEach(function(b){b.classList.remove('active');});
+  if(btn)btn.classList.add('active');
+  renderAll();
+}
+
+// ── MODALS ──
+function openModal(id){document.getElementById(id).classList.add('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// ── NOTIFY ──
+function notify(msg,type){var n=document.getElementById('notif');n.textContent=msg;n.className='notif show '+(type||'ok');setTimeout(function(){n.classList.remove('show');},2800);}
+
+// ── CALC ──
+function calcCredit(maxC,platMult){
+  var fs=30,es=Math.min(100,Math.round(4.2*5));
+  var ratio=Math.min(1,(fs*.5+es*.5)/100);
+  return Math.round(maxC*ratio*(platMult||1)*10)/10;
+}
+
+function updateBonusPreview(){
+  var b=parseInt(document.getElementById('s-budget').value)||500;
+  var s=parseInt(document.getElementById('s-seats').value)||100;
+  document.getElementById('bonus-prev').textContent=Math.round(b/s)+' ر';
+}
+
+// ── CREATE BRAND ──
+function createBrand(){
+  var name=document.getElementById('b-name').value.trim();
+  if(!name){notify(S.lang==='ar'?'اكتب اسم البرند':'Enter brand name','warn');return;}
+  var brand={
+    id:Date.now(),name,
+    sector:document.getElementById('b-sector').options[document.getElementById('b-sector').selectedIndex].textContent,
+    emoji:document.getElementById('b-emoji').value||'🏢',
+    color:S.selColor,
+    budget:parseInt(document.getElementById('b-budget').value)||5000,
+    spent:0
+  };
+  S.brands.push(brand);
+  closeModal('modal-brand');
+  document.getElementById('b-name').value='';
+  renderAll();goBrand(brand.id);
+  notify((S.lang==='ar'?'✅ تم إنشاء برند: ':'✅ Brand created: ')+name);
+}
+
+// ── CREATE AD ──
+function createAd(){
+  var title=document.getElementById('a-title').value.trim();
+  if(!title){notify(S.lang==='ar'?'اكتب عنوان الإعلان':'Enter ad title','warn');return;}
+  var ad={id:Date.now(),brandId:S.activeBrand,title,copy:document.getElementById('a-copy').value.trim(),emoji:document.getElementById('a-emoji').value||'🎉',maxCredit:parseInt(document.getElementById('a-max').value)||20,posts:0};
+  S.ads.push(ad);closeModal('modal-ad');
+  document.getElementById('a-title').value='';document.getElementById('a-copy').value='';
+  renderAll();notify(S.lang==='ar'?'✅ تم نشر الإعلان':'✅ Ad published');
+}
+
+// ── CREATE SESSION ──
+function createSession(){
+  var tKey=document.getElementById('s-time').value;
+  var dur=parseInt(document.getElementById('s-dur').value)||60;
+  var seats=parseInt(document.getElementById('s-seats').value)||100;
+  var budget=parseInt(document.getElementById('s-budget').value)||500;
+  var sess={id:Date.now(),brandId:S.activeBrand,tKey,dur,seats,budget,mult:MULTS[tKey],bonusPer:Math.round(budget/seats),endsAt:Date.now()+dur*60000,active:true};
+  S.sessions.push(sess);S.activeSession=sess;
+  startTimer(sess);closeModal('modal-session');
+  renderAll();notify('🔥 '+(S.lang==='ar'?'Prime Session نشطة!':'Prime Session is live!'),'warn');
+}
+
+function startTimer(sess){
+  if(S.sessionTimer)clearInterval(S.sessionTimer);
+  updateCd(sess);
+  S.sessionTimer=setInterval(function(){
+    if(Date.now()>=sess.endsAt){clearInterval(S.sessionTimer);sess.active=false;S.activeSession=null;renderAll();notify(S.lang==='ar'?'انتهت الجلسة':'Session ended');}
+    else updateCd(sess);
+  },1000);
+}
+
+function updateCd(sess){
+  var rem=Math.max(0,sess.endsAt-Date.now());
+  var m=Math.floor(rem/60000),sc=Math.floor((rem%60000)/1000);
+  var str=String(m).padStart(2,'0')+':'+String(sc).padStart(2,'0');
+  document.querySelectorAll('.cd-val').forEach(function(el){el.textContent=str;});
+  var banner=document.getElementById('user-session-banner');
+  if(banner&&sess.active)banner.style.display='flex';
+}
+
+// ── SHARE ──
+function openShare(adId){
+  var ad=S.ads.find(function(a){return a.id==adId;});if(!ad)return;
+  S.shareAd=ad;
+  document.getElementById('sh-emoji').textContent=ad.emoji;
+  document.getElementById('sh-title').textContent=ad.title;
+  document.getElementById('sh-copy').textContent=ad.copy;
+  document.getElementById('sh-confirm').style.display='none';
+  ['snap','tiktok','insta','x'].forEach(function(p){var b=document.getElementById('ps-'+p);if(b)b.className='plat-btn';});
+  var credit=calcCredit(ad.maxCredit,2.0);
+  document.getElementById('sh-credit').textContent=credit.toFixed(1)+'%';
+  var sb=document.getElementById('sh-bonus-box');
+  if(S.activeSession&&S.activeSession.active){sb.style.display='block';document.getElementById('sh-bonus-val').textContent='+'+S.activeSession.bonusPer+' ر';}
+  else sb.style.display='none';
+  openModal('modal-share');
+}
+
+function doShare(plat){
+  if(!S.shareAd)return;
+  var ad=S.shareAd;
+  var credit=calcCredit(ad.maxCredit,PMULTS[plat]);
+  var bonus=(S.activeSession&&S.activeSession.active)?S.activeSession.bonusPer:0;
+  var b=document.getElementById('ps-'+plat);if(b)b.className='plat-btn done';
+  var entry={adId:ad.id,brandId:ad.brandId,adTitle:ad.title,plat,credit,bonus,time:new Date()};
+  S.log.push(entry);ad.posts++;
+  S.userCredit+=bonus+Math.round(credit*2);
+  var brand=S.brands.find(function(b){return b.id==ad.brandId;});
+  if(brand)brand.spent+=bonus+Math.round(credit*2);
+  document.getElementById('ucredit').textContent=S.userCredit+' ر';
+  document.getElementById('sh-confirm').style.display='block';
+  var prog=document.getElementById('sh-prog'),w=0;
+  var iv=setInterval(function(){w+=2;if(prog)prog.style.width=w+'%';if(w>=100)clearInterval(iv);},60);
+  notify((S.lang==='ar'?'✅ تم النشر على ':'✅ Posted on ')+PNAMES[plat]);
+  setTimeout(function(){closeModal('modal-share');renderAll();},3500);
+}
+
+// ── RENDER ALL ──
+function renderAll(){
+  renderBrandNav();renderOverview();
+  if(S.page==='brand')renderBrandDetail();
+  if(S.page==='user')renderUserView();
+}
+
+// ── SIDEBAR BRAND NAV ──
+function renderBrandNav(){
+  var c=document.getElementById('brand-nav');if(!c)return;
+  if(!S.brands.length){c.innerHTML='<div style="padding:8px 12px;font-size:12px;color:var(--t3)">'+(S.lang==='ar'?'لا توجد براندات بعد':'No brands yet')+'</div>';return;}
+  c.innerHTML=S.brands.map(function(b){
+    var ads=S.ads.filter(function(a){return a.brandId==b.id;}).length;
+    return '<div class="brand-item'+(S.activeBrand==b.id?' active':'')+'" data-bid="'+b.id+'" onclick="goBrand('+b.id+')">'+
+      '<div class="brand-dot" style="background:'+b.color+'22;color:'+b.color+'">'+b.emoji+'</div>'+
+      '<span class="brand-name">'+b.name+'</span>'+
+      (ads?'<span class="brand-badge">'+ads+'</span>':'')+
+      '</div>';
+  }).join('');
+}
+
+// ── OVERVIEW ──
+function renderOverview(){
+  if(S.page!=='overview')return;
+  var totalPosts=S.log.length;
+  var totalReach=S.log.length*12400;
+  var totalCredit=S.log.reduce(function(a,e){return a+e.credit;},0);
+  var totalComm=S.log.reduce(function(a,e){return a+e.credit*.05*2+e.bonus*.15;},0);
+  document.getElementById('ov-metrics').innerHTML=
+    metric(S.brands.length,S.lang==='ar'?'إجمالي البراندات':'Total Brands','var(--a2)')+
+    metric(totalPosts,S.lang==='ar'?'إجمالي النشرات':'Total Posts','var(--green)')+
+    metric(totalReach>999?(totalReach/1000).toFixed(1)+'K':totalReach,S.lang==='ar'?'الوصول الإجمالي':'Total Reach','var(--info)')+
+    metric(Math.round(totalComm)+' ر',S.lang==='ar'?'عمولة التطبيق':'App Commission','var(--warn)');
+
+  // brands performance
+  var bp=document.getElementById('brands-perf');
+  if(!S.brands.length){bp.innerHTML='<div class="empty"><div class="ei">📊</div><p>'+(S.lang==='ar'?'أضف براندات لرؤية الأداء':'Add brands to see performance')+'</p></div>';return;}
+  bp.innerHTML=S.brands.map(function(b){
+    var bPosts=S.log.filter(function(e){return e.brandId==b.id;}).length;
+    var pct=b.budget>0?Math.min(100,Math.round(b.spent/b.budget*100)):0;
+    return '<div style="margin-bottom:.9rem">'+
+      '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px">'+
+      '<div style="display:flex;align-items:center;gap:7px">'+
+      '<span style="font-size:.9rem">'+b.emoji+'</span>'+
+      '<span style="font-size:13px;font-weight:600;color:var(--white)">'+b.name+'</span>'+
+      '</div>'+
+      '<span style="font-size:12px;color:var(--t2)">'+bPosts+(S.lang==='ar'?' نشرة':' posts')+'</span></div>'+
+      '<div class="prog"><div class="prog-f" style="width:'+pct+'%;background:'+b.color+'"></div></div>'+
+      '<div style="display:flex;justify-content:space-between;margin-top:3px;font-size:10px;color:var(--t3)">'+
+      '<span>'+b.spent+(S.lang==='ar'?' ر مُنفق':' SAR spent')+'</span>'+
+      '<span>'+b.budget+(S.lang==='ar'?' ر ميزانية':' SAR budget')+'</span></div></div>';
+  }).join('');
+
+  // recent log
+  var rl=document.getElementById('recent-log');
+  var recent=S.log.slice(-5).reverse();
+  if(!recent.length){rl.innerHTML='<div class="empty" style="padding:1.5rem"><div class="ei">📋</div><p>'+(S.lang==='ar'?'لا توجد نشرات بعد':'No posts yet')+'</p></div>';return;}
+  rl.innerHTML=recent.map(function(e){
+    var brand=S.brands.find(function(b){return b.id==e.brandId;})||{name:'?',color:'#888',emoji:'?'};
+    return '<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--bd)">'+
+      '<div class="brand-dot" style="background:'+brand.color+'22;color:'+brand.color+';width:26px;height:26px;font-size:.75rem">'+brand.emoji+'</div>'+
+      '<div style="flex:1;min-width:0"><p style="font-size:12px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e.adTitle+'</p>'+
+      '<p style="font-size:11px;color:var(--t2)">'+brand.name+' · '+PNAMES[e.plat]+'</p></div>'+
+      '<span style="font-size:12px;font-weight:700;color:var(--a2)">'+e.credit.toFixed(1)+'%</span></div>';
+  }).join('');
+
+  // brands grid
+  var bg=document.getElementById('brands-grid');
+  if(!S.brands.length){bg.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="ei">🏢</div><p>'+(S.lang==='ar'?'لا توجد براندات — أضف برندك الأول':'No brands — add your first brand')+'</p></div>';return;}
+  bg.innerHTML=S.brands.map(function(b){
+    var bPosts=S.log.filter(function(e){return e.brandId==b.id;}).length;
+    var bAds=S.ads.filter(function(a){return a.brandId==b.id;}).length;
+    var pct=b.budget>0?Math.min(100,Math.round(b.spent/b.budget*100)):0;
+    return '<div class="brand-ov-card'+(S.activeBrand==b.id?' active-brand':'')+'" onclick="goBrand('+b.id+')">'+
+      '<div class="brand-ov-strip" style="background:'+b.color+'"></div>'+
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:.75rem">'+
+      '<div class="brand-dot" style="background:'+b.color+'22;color:'+b.color+'">'+b.emoji+'</div>'+
+      '<div><p style="font-size:14px;font-weight:700;color:var(--white)">'+b.name+'</p>'+
+      '<p style="font-size:11px;color:var(--t2)">'+b.sector+'</p></div></div>'+
+      '<div style="display:flex;gap:8px;margin-bottom:.75rem">'+
+      '<span class="badge bg">'+bPosts+(S.lang==='ar'?' نشرة':' posts')+'</span>'+
+      '<span class="badge ba">'+bAds+(S.lang==='ar'?' إعلان':' ads')+'</span></div>'+
+      '<div class="prog"><div class="prog-f" style="width:'+pct+'%;background:'+b.color+'"></div></div>'+
+      '<p style="font-size:10px;color:var(--t3);margin-top:4px">'+pct+'% '+(S.lang==='ar'?'من الميزانية':'of budget')+'</p></div>';
+  }).join('');
+}
+
+function metric(val,label,color){
+  return '<div class="metric"><div class="mv" style="color:'+color+'">'+val+'</div><div class="ml">'+label+'</div></div>';
+}
+
+// ── BRAND DETAIL ──
+function renderBrandDetail(){
+  var brand=S.brands.find(function(b){return b.id==S.activeBrand;});if(!brand)return;
+  var bAds=S.ads.filter(function(a){return a.brandId==S.activeBrand;});
+  var bLog=S.log.filter(function(e){return e.brandId==S.activeBrand;});
+  var totalCredit=bLog.reduce(function(a,e){return a+e.credit;},0);
+  var pct=brand.budget>0?Math.min(100,Math.round(brand.spent/brand.budget*100)):0;
+
+  document.getElementById('brand-metrics').innerHTML=
+    metric(bAds.length,S.lang==='ar'?'الإعلانات':'Ads','var(--a2)')+
+    metric(bLog.length,S.lang==='ar'?'النشرات':'Posts','var(--green)')+
+    metric(brand.spent+' ر',S.lang==='ar'?'مُنفق':'Spent','var(--warn)')+
+    metric(pct+'%',S.lang==='ar'?'من الميزانية':'Budget Used','var(--info)');
+
+  // ads grid
+  var ag=document.getElementById('brand-ads-grid');
+  if(!bAds.length){ag.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="ei">📢</div><p>'+(S.lang==='ar'?'لا توجد إعلانات — أضف أول إعلان':'No ads yet')+'</p></div>';}
+  else ag.innerHTML=bAds.map(function(ad){
+    var credit=calcCredit(ad.maxCredit,2.0);
+    return '<div class="ad-card">'+
+      '<div class="ad-thumb">'+ad.emoji+'</div>'+
+      '<div class="ad-body">'+
+      '<p style="font-size:13px;font-weight:600;margin-bottom:3px">'+ad.title+'</p>'+
+      '<p style="font-size:11px;color:var(--t2);margin-bottom:8px">'+ad.copy+'</p>'+
+      '<div style="display:flex;align-items:center;justify-content:space-between">'+
+      '<div style="display:flex;gap:5px"><span class="badge bg">'+ad.posts+(S.lang==='ar'?' نشرة':' posts')+'</span><span class="badge ba">'+ad.maxCredit+'% max</span></div>'+
+      '</div></div></div>';
+  }).join('');
+
+  // sessions list
+  var bSess=S.sessions.filter(function(s){return s.brandId==S.activeBrand;});
+  var sl=document.getElementById('brand-sessions-list');
+  if(!bSess.length){sl.innerHTML='<div class="empty"><div class="ei">⏰</div><p>'+(S.lang==='ar'?'لا توجد جلسات':'No sessions')+'</p></div>';}
+  else sl.innerHTML=bSess.map(function(s){
+    var rem=Math.max(0,s.endsAt-Date.now());
+    var isA=s.active&&rem>0;
+    var tName=TNAMES[S.lang][s.tKey]||s.tKey;
+    return '<div style="background:var(--s2);border:1px solid '+(isA?'var(--warn)':'var(--bd)')+';border-radius:var(--r);padding:.9rem 1rem;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">'+
+      '<div><p style="font-size:13px;font-weight:600">'+tName+'</p>'+
+      '<p style="font-size:11px;color:var(--t2)">×'+s.mult+' · '+s.seats+(S.lang==='ar'?' مقعد':' seats')+' · '+s.bonusPer+' ر/'+  (S.lang==='ar'?'مستخدم':'user')+'</p></div>'+
+      (isA?'<div style="text-align:center"><div class="cd cd-val">00:00</div><span class="badge bw">'+(S.lang==='ar'?'نشط':'Active')+'</span></div>':'<span class="badge bd2">'+(S.lang==='ar'?'انتهت':'Ended')+'</span>')+
+      '</div>';
+  }).join('');
+  if(S.activeSession&&S.activeSession.active)updateCd(S.activeSession);
+
+  // log table
+  var lt=document.getElementById('brand-log-table');
+  if(!bLog.length){lt.innerHTML='<div class="empty"><div class="ei">📋</div><p>'+(S.lang==='ar'?'لا توجد نشرات':'No posts')+'</p></div>';}
+  else lt.innerHTML='<table class="tbl"><thead><tr>'+
+    '<th>'+(S.lang==='ar'?'الإعلان':'Ad')+'</th><th>'+(S.lang==='ar'?'المنصة':'Platform')+'</th>'+
+    '<th>'+(S.lang==='ar'?'الكريدت':'Credit')+'</th><th>'+(S.lang==='ar'?'البونص':'Bonus')+'</th>'+
+    '<th>'+(S.lang==='ar'?'الوقت':'Time')+'</th></tr></thead><tbody>'+
+    bLog.slice().reverse().map(function(e){
+      var t=e.time,ts=t.getHours()+':'+String(t.getMinutes()).padStart(2,'0');
+      return '<tr><td style="font-weight:500">'+e.adTitle+'</td><td>'+PNAMES[e.plat]+'</td>'+
+        '<td style="color:var(--a2)">'+e.credit.toFixed(1)+'%</td>'+
+        '<td style="color:var(--warn)">'+(e.bonus?'+'+e.bonus+' ر':'—')+'</td>'+
+        '<td style="color:var(--t2)">'+ts+'</td></tr>';
+    }).join('')+'</tbody></table>';
+
+  // settings
+  var sp=document.getElementById('brand-settings-panel');
+  sp.innerHTML='<p style="font-size:14px;font-weight:700;color:var(--white);margin-bottom:1rem">'+brand.emoji+' '+brand.name+'</p>'+
+    '<div style="display:flex;gap:8px;margin-bottom:1rem">'+
+    '<span class="badge bi">'+brand.sector+'</span>'+
+    '<span class="badge bg">'+brand.budget+(S.lang==='ar'?' ر ميزانية':' SAR budget')+'</span></div>'+
+    '<div class="prog" style="margin-bottom:.5rem"><div class="prog-f" style="width:'+pct+'%;background:'+brand.color+'"></div></div>'+
+    '<p style="font-size:11px;color:var(--t3);margin-bottom:1.25rem">'+brand.spent+' / '+brand.budget+(S.lang==='ar'?' ر':'SAR')+'</p>'+
+    '<button class="btn btn-d btn-full btn-sm" onclick="deleteBrand('+brand.id+')">'+(S.lang==='ar'?'🗑 حذف البرند':'🗑 Delete Brand')+'</button>';
+}
+
+function deleteBrand(id){
+  S.brands=S.brands.filter(function(b){return b.id!=id;});
+  S.ads=S.ads.filter(function(a){return a.brandId!=id;});
+  S.log=S.log.filter(function(e){return e.brandId!=id;});
+  S.sessions=S.sessions.filter(function(s){return s.brandId!=id;});
+  S.activeBrand=null;
+  goPage('overview',document.getElementById('nav-overview'));
+  notify(S.lang==='ar'?'تم حذف البرند':'Brand deleted');
+}
+
+// ── USER VIEW ──
+function renderUserView(){
+  // session banner
+  var ub=document.getElementById('user-session-banner');
+  if(S.activeSession&&S.activeSession.active){
+    ub.style.display='flex';
+    ub.innerHTML='<div style="display:flex;align-items:center;gap:10px"><span style="font-size:1.2rem">🔥</span>'+
+      '<div><p style="font-size:13px;font-weight:600;color:var(--warn)">'+(S.lang==='ar'?'جلسة ذروة نشطة!':'Prime Session Active!')+'</p>'+
+      '<p style="font-size:11px;color:var(--t2)">'+(S.lang==='ar'?'انشر الآن واحصل على بونص':'Post now for extra bonus')+'</p></div></div>'+
+      '<div style="text-align:center"><div class="cd cd-val">00:00</div><div style="font-size:10px;color:var(--t2)">'+(S.lang==='ar'?'متبقي':'remaining')+'</div></div>';
+    updateCd(S.activeSession);
+  } else ub.style.display='none';
+
+  // browse ads
+  var ua=document.getElementById('user-ads');
+  if(!S.ads.length){ua.innerHTML='<div class="empty"><div class="ei">🔍</div><p>'+(S.lang==='ar'?'لا توجد إعلانات متاحة':'No ads available')+'</p></div>';}
+  else ua.innerHTML=S.ads.map(function(ad){
+    var brand=S.brands.find(function(b){return b.id==ad.brandId;})||{name:'?',color:'#888',emoji:'?'};
+    var credit=calcCredit(ad.maxCredit,2.0);
+    var hasSess=S.activeSession&&S.activeSession.active;
+    return '<div class="ad-card" style="margin-bottom:.9rem">'+
+      '<div class="ad-thumb" style="background:'+brand.color+'15">'+ad.emoji+'</div>'+
+      '<div class="ad-body">'+
+      '<div style="display:flex;align-items:center;gap:6px;margin-bottom:4px">'+
+      '<span style="font-size:.8rem">'+brand.emoji+'</span>'+
+      '<span style="font-size:11px;color:var(--t2)">'+brand.name+'</span></div>'+
+      '<p style="font-size:14px;font-weight:600;margin-bottom:3px">'+ad.title+'</p>'+
+      '<p style="font-size:12px;color:var(--t2);margin-bottom:.75rem">'+ad.copy+'</p>'+
+      (hasSess?'<div style="background:var(--wL);border-radius:var(--rs);padding:5px 10px;font-size:11px;color:var(--warn);margin-bottom:.75rem">🔥 '+(S.lang==='ar'?'بونص جلسة: +'+S.activeSession.bonusPer+' ر':'Session bonus: +'+S.activeSession.bonusPer+' SAR')+'</div>':'')+
+      '<div style="display:flex;align-items:center;justify-content:space-between">'+
+      '<span class="badge ba">'+credit.toFixed(1)+'% '+(S.lang==='ar'?'كريدت':'credit')+'</span>'+
+      '<button class="btn btn-g btn-sm" onclick="openShare('+ad.id+')">'+(S.lang==='ar'?'انشر واكسب':'Share & Earn')+'</button></div></div></div>';
+  }).join('');
+
+  // history
+  var uh=document.getElementById('user-hist');
+  if(!S.log.length){uh.innerHTML='<div class="empty"><div class="ei">📱</div><p>'+(S.lang==='ar'?'لم تنشر بعد':'No posts yet')+'</p></div>';}
+  else uh.innerHTML=S.log.slice().reverse().map(function(e){
+    var brand=S.brands.find(function(b){return b.id==e.brandId;})||{name:'?',color:'#888',emoji:'?'};
+    return '<div class="card-xs" style="margin-bottom:8px;display:flex;align-items:center;justify-content:space-between">'+
+      '<div style="display:flex;align-items:center;gap:10px">'+
+      '<span style="font-size:1.4rem">'+({snap:'👻',tiktok:'🎵',insta:'📸',x:'✖'}[e.plat]||'📱')+'</span>'+
+      '<div><p style="font-size:13px;font-weight:500">'+e.adTitle+'</p>'+
+      '<p style="font-size:11px;color:var(--t2)">'+brand.name+' · '+PNAMES[e.plat]+'</p></div></div>'+
+      '<div style="text-align:left">'+
+      '<p style="font-size:13px;font-weight:700;color:var(--a2)">'+e.credit.toFixed(1)+'%</p>'+
+      (e.bonus?'<p style="font-size:11px;color:var(--warn)">+'+e.bonus+' ر</p>':'')+
+      '</div></div>';
+  }).join('');
+}
+
+renderAll();
+</script>
+</body>
+</html>
